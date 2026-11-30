@@ -131,6 +131,9 @@ export function localizeDateTimes(root = document) {
   const dateOptions = {
     weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
   };
+  const compactDateTimeOptions = {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  };
   const dateTimeOptions = {
     ...dateOptions, hour: '2-digit', minute: '2-digit',
   };
@@ -146,7 +149,7 @@ export function localizeDateTimes(root = document) {
     const endValue = el.dataset.localEnd;
     const endDate = endValue ? new Date(endValue) : null;
     const format = el.dataset.localFormat || 'datetime';
-    const options = format === 'date' ? dateOptions : dateTimeOptions;
+    const options = format === 'date' ? dateOptions : format === 'compact' ? compactDateTimeOptions : dateTimeOptions;
     const formatter = new Intl.DateTimeFormat(undefined, options);
     el.textContent = endDate && !Number.isNaN(endDate.getTime())
       ? `${formatter.format(date)} – ${formatter.format(endDate)}`
