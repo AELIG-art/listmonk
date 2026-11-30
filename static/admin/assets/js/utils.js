@@ -169,7 +169,7 @@ export function localizeDateTimes(root = document) {
     if (el.dataset.duration) {
       lines.push(`${el.dataset.durationLabel}: ${el.dataset.duration}`);
     }
-    if (lines.length) el.title = lines.join('\\n');
+    if (lines.length) el.title = lines.join('\n');
   }
 }
 
