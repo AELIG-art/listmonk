@@ -126,6 +126,56 @@ export function formatNumber(value) {
   return new Intl.NumberFormat().format(value);
 }
 
+// Format server-provided timestamps in the browser's timezone.
+export function localizeDateTimes(root = document) {
+  const dateOptions = {
+    weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+  };
+  const compactDateTimeOptions = {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  };
+  const dateTimeOptions = {
+    ...dateOptions, hour: '2-digit', minute: '2-digit',
+  };
+  const fullDateTimeOptions = {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short',
+  };
+
+  for (const el of root.querySelectorAll('time[datetime]')) {
+    const date = new Date(el.dateTime);
+    if (Number.isNaN(date.getTime())) continue;
+
+    const endValue = el.dataset.localEnd;
+    const endDate = endValue ? new Date(endValue) : null;
+    const format = el.dataset.localFormat || 'datetime';
+    const options = format === 'date' ? dateOptions : format === 'compact' ? compactDateTimeOptions : dateTimeOptions;
+    const formatter = new Intl.DateTimeFormat(undefined, options);
+    el.textContent = endDate && !Number.isNaN(endDate.getTime())
+      ? `${formatter.format(date)} – ${formatter.format(endDate)}`
+      : formatter.format(date);
+    el.title = endDate && !Number.isNaN(endDate.getTime())
+      ? `${new Intl.DateTimeFormat(undefined, fullDateTimeOptions).format(date)} – ${new Intl.DateTimeFormat(undefined, fullDateTimeOptions).format(endDate)}`
+      : new Intl.DateTimeFormat(undefined, fullDateTimeOptions).format(date);
+  }
+
+  for (const el of root.querySelectorAll('[data-localize-timeline]')) {
+    const lines = [];
+    for (const field of ['created', 'scheduled', 'started', 'ended']) {
+      const value = el.dataset[`${field}At`];
+      if (!value) continue;
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) continue;
+      const label = el.dataset[`${field}Label`];
+      lines.push(`${label}: ${new Intl.DateTimeFormat(undefined, fullDateTimeOptions).format(date)}`);
+    }
+    if (el.dataset.duration) {
+      lines.push(`${el.dataset.durationLabel}: ${el.dataset.duration}`);
+    }
+    if (lines.length) el.title = lines.join('\n');
+  }
+}
+
 // Client-side equivalent of the server's NiceDate ("Mon, 02 Jan 2006").
 export function niceDate(iso) {
   if (!iso) {
