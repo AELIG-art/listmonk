@@ -210,6 +210,9 @@ export async function api(name, uri, method, data) {
     sessionStorage.removeItem('reload-toast');
   }
 
+  // Localize timestamp markup before Alpine initializes the page.
+  u.localizeDateTimes(document);
+
   // Initialize Alpine after everything else is loaded.
   window.Alpine = Alpine;
   document.addEventListener('alpine:init', setupAlpine, { once: true });

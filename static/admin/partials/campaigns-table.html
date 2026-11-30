@@ -140,7 +140,7 @@
 								{{- if eq .Status "running" }}<span class="spinner" data-spinner="small" aria-busy="true"></span>{{ end }}
 							</a>
 							{{- if and (eq .Status "scheduled") .SendAt.Valid }}
-								<span class="text-8 text-light" title="{{ ExactDate .SendAt }}">{{ Icon "clock" }} {{ CompactDate .SendAt true true }}</span>
+								<span class="text-8 text-light">{{ Icon "clock" }} <time datetime="{{ .SendAt.Time.Format "2006-01-02T15:04:05Z07:00" }}" data-local-format="compact">{{ CompactDate .SendAt true true }}</time></span>
 							{{- end }}
 						</div>
 					</td>
@@ -169,7 +169,7 @@
 							{{- if eq $dateField "updated_at" }}{{ $date = .UpdatedAt }}{{ end -}}
 							{{- if eq $dateField "send_at" }}{{ $date = .SendAt }}{{ end -}}
 							{{- if and $date.Valid (or (ne $dateField "updated_at") $hasEnded) }}
-								<span tabindex="0" title="{{ ExactDate $date }}" @click="$el.focus()" data-tooltip-placement="bottom">{{ NiceDate $date true }}</span>
+								<time tabindex="0" datetime="{{ $date.Time.Format "2006-01-02T15:04:05Z07:00" }}" data-local-format="datetime" @click="$el.focus()" data-tooltip-placement="bottom">{{ NiceDate $date true }}</time>
 							{{- else }}
 								—
 							{{- end }}
@@ -181,13 +181,19 @@
 								{{- $timeline = printf "%s\n%s: %s" $timeline ($root.L.T "globals.fields.endedAt") (ExactDate .UpdatedAt) }}
 							{{- end }}
 							{{- with Duration .StartedAt .UpdatedAt }}{{ $timeline = printf "%s\n%s: %s" $timeline ($root.L.T "globals.fields.duration") . }}{{ end }}
-							<span tabindex="0" title="{{ $timeline }}" @click="$el.focus()" data-tooltip-placement="bottom">
+							<span tabindex="0" title="{{ $timeline }}" data-localize-timeline
+ data-created-label="{{ $root.L.T "globals.fields.createdAt" }}" data-created-at="{{ .CreatedAt.Format "2006-01-02T15:04:05Z07:00" }}"
+ {{- if .SendAt.Valid }} data-scheduled-label="{{ $root.L.T "globals.terms.scheduled" }}" data-scheduled-at="{{ .SendAt.Time.Format "2006-01-02T15:04:05Z07:00" }}"{{ end }}
+ {{- if .StartedAt.Valid }} data-started-label="{{ $root.L.T "globals.fields.startedAt" }}" data-started-at="{{ .StartedAt.Time.Format "2006-01-02T15:04:05Z07:00" }}"{{ end }}
+ {{- if $hasEnded }} data-ended-label="{{ $root.L.T "globals.fields.endedAt" }}" data-ended-at="{{ .UpdatedAt.Time.Format "2006-01-02T15:04:05Z07:00" }}"{{ end }}
+ {{- with Duration .StartedAt .UpdatedAt }} data-duration-label="{{ $root.L.T "globals.fields.duration" }}" data-duration="{{ . }}"{{ end }}
+ @click="$el.focus()" data-tooltip-placement="bottom">
 								{{- if $hasEnded }}
-									{{ FormatTimestamps .StartedAt .UpdatedAt }}
+									<time datetime="{{ .StartedAt.Time.Format "2006-01-02T15:04:05Z07:00" }}" data-local-end="{{ .UpdatedAt.Time.Format "2006-01-02T15:04:05Z07:00" }}" data-local-format="datetime">{{ FormatTimestamps .StartedAt .UpdatedAt }}</time>
 								{{- else if and (not (or (eq .Status "draft") (eq .Status "scheduled"))) .StartedAt.Valid }}
-									{{ CompactDate .StartedAt true }} <span class="text-8 text-light">{{ $root.L.T "globals.fields.startedAt" | lower }}</span>
+									<time datetime="{{ .StartedAt.Time.Format "2006-01-02T15:04:05Z07:00" }}" data-local-format="compact">{{ CompactDate .StartedAt true }}</time> <span class="text-8 text-light">{{ $root.L.T "globals.fields.startedAt" | lower }}</span>
 								{{- else }}
-									{{ NiceDate .CreatedAt }}
+									<time datetime="{{ .CreatedAt.Format "2006-01-02T15:04:05Z07:00" }}" data-local-format="date">{{ NiceDate .CreatedAt }}</time>
 								{{- end }}
 							</span>
 						{{- end }}
